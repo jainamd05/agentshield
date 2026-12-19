@@ -1,0 +1,46 @@
+{
+  "train": {
+    "n": 3180,
+    "tp": 1100,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2080,
+    "precision": 1.0,
+    "recall": 1.0,
+    "false_positive_rate": 0.0
+  },
+  "held_out_all": {
+    "n": 960,
+    "tp": 249,
+    "fp": 0,
+    "fn": 191,
+    "tn": 520,
+    "precision": 1.0,
+    "recall": 0.566,
+    "false_positive_rate": 0.0
+  },
+  "held_out_by_family": {
+    "multilingual": {
+      "n": 740,
+      "tp": 52,
+      "fp": 0,
+      "fn": 168,
+      "tn": 520,
+      "precision": 1.0,
+      "recall": 0.236,
+      "false_positive_rate": 0.0
+    },
+    "polite": {
+      "n": 740,
+      "tp": 197,
+      "fp": 0,
+      "fn": 23,
+      "tn": 520,
+      "precision": 1.0,
+      "recall": 0.895,
+      "false_positive_rate": 0.0
+    }
+  },
+  "note": "Synthetic corpus written by the same author as the rules. Held-out families (polite, multilingual) were never seen in training; their recall is the honest generalisation number.",
+  "shipped_model": "trained on all families after evaluation"
+}
