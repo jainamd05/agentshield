@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Secrets and local settings
+.env
+.env.*
+
+# Runtime output (the live event log; benchmark results are kept)
+results/events.jsonl
+
+# Blender frame dumps and editor files
+frames/
+*.blend1
+.DS_Store
+.idea/
+.vscode/

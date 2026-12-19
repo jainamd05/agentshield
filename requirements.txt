@@ -1,0 +1,8 @@
+numpy>=1.26
+pyyaml>=6.0
+fastapi>=0.110
+uvicorn>=0.29
+# optional: real-model paths
+anthropic>=0.70      # ClaudeAgent / ClaudeJudge
+# openai>=1.40       # only for a local OpenAI-compatible model (e.g. Ollama)
+# pytest>=8          # tests

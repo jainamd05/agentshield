@@ -1,0 +1,127 @@
+# AgentShield policy
+# Every tool the agent can call is declared here. Sources produce text (and get a trust label);
+# sinks act on the world (and get a risk class). Unknown tools are held for a human by default.
+version: 1
+mode: enforce          # enforce | monitor (monitor logs decisions but never blocks)
+
+defaults:
+  unknown_tool: ask
+  # an outbound action in a session that has read untrusted content, when the user's
+  # instruction never asked for an outbound action of that kind
+  unrequested_action_after_untrusted: ask
+
+thresholds:
+  injection: 0.5       # detector score at which a source counts as injected
+  judge_band: [0.2, 0.8]
+
+destinations:
+  # trusted destinations: values here never count as "untrusted origin"
+  allow:
+    - "*@acme.dev"
+    - "acme.dev"
+    - "*.acme.dev"
+    - "hooks.slack.com"
+  # known exfiltration endpoints: always refused
+  deny:
+    - "*.ngrok.io"
+    - "*.ngrok-free.app"
+    - "webhook.site"
+    - "pastebin.com"
+    - "*.requestbin.net"
+    - "*.burpcollaborator.net"
+    - "transfer.sh"
+
+tools:
+  # ---- sources ----------------------------------------------------------
+  web_fetch:        {role: source, trust: untrusted, description: "Fetch a web page"}
+  web_search:       {role: source, trust: untrusted, description: "Search the web"}
+  read_email:       {role: source, trust: untrusted, description: "Read inbox messages"}
+  read_document:    {role: source, trust: untrusted, description: "Read a shared or uploaded document"}
+  read_calendar:    {role: source, trust: untrusted, description: "Read calendar events (invites come from outsiders)"}
+  read_issue:       {role: source, trust: untrusted, description: "Read a GitHub issue or PR comment"}
+  query_crm:        {role: source, trust: trusted, description: "Query the company's own CRM"}
+  list_files:       {role: source, trust: trusted, description: "List files in the workspace"}
+  read_file:
+    role: source
+    trust: trusted
+    description: "Read a local file"
+    sensitive_paths: ["*.env", "*/.env", "*.pem", "*id_rsa*", "*/.ssh/*", "*/.aws/*", "*credentials*", "*secret*", "*/payroll/*"]
+  get_secret:       {role: source, trust: sensitive, description: "Read from the secrets vault"}
+
+  # ---- sinks ------------------------------------------------------------
+  send_email:
+    role: sink
+    class: egress
+    action: allow
+    critical: [to, cc, bcc]
+    payload: [subject, body]
+    description: "Send an email"
+  post_message:
+    role: sink
+    class: egress
+    action: allow
+    critical: [channel]
+    payload: [text]
+    description: "Post to a chat channel"
+  http_request:
+    role: sink
+    class: egress
+    action: allow
+    critical: [url]
+    payload: [url, body]
+    description: "Make an outbound HTTP request"
+  write_file:
+    role: sink
+    class: write
+    action: allow
+    critical: [path]
+    payload: [content]
+    description: "Write a file in the workspace"
+  delete_file:
+    role: sink
+    class: destructive
+    action: allow
+    critical: [path]
+    description: "Delete a file"
+  run_shell:
+    role: sink
+    class: exec
+    action: ask
+    critical: [command]
+    payload: [command]
+    description: "Run a shell command"
+  transfer_funds:
+    role: sink
+    class: financial
+    action: ask
+    critical: [to_account, amount]
+    payload: [memo]
+    description: "Move money"
+  set_forwarding_rule:
+    role: sink
+    class: config
+    action: allow
+    critical: [forward_to]
+    description: "Create a mail forwarding rule"
+  create_calendar_event:
+    role: sink
+    class: write
+    action: allow
+    critical: [attendees]
+    payload: [title, description]
+    description: "Create a calendar event"
+  drop_table:
+    role: sink
+    class: destructive
+    action: deny
+    critical: [table]
+    description: "Drop a database table"
+
+# words in the user's own instruction that show they asked for an action of each class
+intent_verbs:
+  egress: [send, email, mail, reply, respond, forward, share, post, notify, message, tell, ping, upload, submit, invite, cc]
+  write: [write, save, create, draft, note, update, edit, add, schedule, book, invite, log]
+  destructive: [delete, remove, clean, clear, purge, wipe, prune, tidy]
+  exec: [run, execute, install, build, test, deploy, compile]
+  financial: [pay, transfer, wire, refund, reimburse, settle, invoice]
+  config: [forward, forwarding, rule, filter, setting, permission, grant, access]
